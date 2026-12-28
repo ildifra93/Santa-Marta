@@ -383,8 +383,8 @@ function antWhy(b){const n=now();if(b.status!='booked'||b.of||b.start-n<10*M)ret
 function antBtn(b){const r=antWhy(b);return r===null?'':r===''?`<button class="p" onclick="A.antic('${b.id}')">Anticipa e avvia</button>`:`<button class="p" disabled>Anticipa e avvia</button><span class="mu" style="align-self:center;font-size:12px">${r}</span>`}
 
 /* Asciugatrice collegata: finché il lavaggio non è terminato non scatta nessuna scadenza; poi i 30 minuti partono dalla fine reale del lavaggio */
-function lkWait(b){const w=b.lk&&S.bookings.find(x=>x.id==b.lk);return !!w&&(w.status=='booked'||w.status=='running')}
-function lkBase(b){const w=b.lk&&S.bookings.find(x=>x.id==b.lk);return w&&w.status=='done'?Math.max(b.start,w.endedAt||0):b.start}
+function lkWait(b){const w=b.lk&&S.bookings.find(x=>x.id==b.lk);if(!!w&&(w.status=='booked'||w.status=='running'))return true;/* ciclo precedente in ritardo: si aspetta che la macchina si liberi */return b.status=='booked'&&S.bookings.some(x=>x.mid==b.mid&&x.status=='running'&&x.id!=b.id)}
+function lkBase(b){const w=b.lk&&S.bookings.find(x=>x.id==b.lk);let t=w&&w.status=='done'?Math.max(b.start,w.endedAt||0):b.start;/* i 30 minuti partono da quando il ciclo precedente è finito davvero */S.bookings.forEach(x=>{if(x.mid==b.mid&&x.id!=b.id&&x.status=='done'&&x.start<b.start)t=Math.max(t,x.cl||x.endedAt||0)});return t}
 
 /* Admin: prenotazioni del giorno (tutte le macchine), con possibilità di annullare */
 let PDD=null;
